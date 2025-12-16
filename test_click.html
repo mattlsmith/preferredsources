@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cross-Origin Click Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .container { display: flex; gap: 20px; }
+        iframe { width: 800px; height: 600px; border: 2px solid #ccc; }
+        .controls { width: 300px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+        #log { margin-top: 20px; background: #f0f0f0; padding: 10px; border: 1px solid #ddd; white-space: pre-wrap; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>Attempting Cross-Origin Interaction</h1>
+    <div class="container">
+        <div class="controls">
+            <p>1. The iframe tries to load the Google Preferences page.</p>
+            <p>2. Click the button below to attempt to "reach into" the iframe and click the Healthline checkbox via JavaScript.</p>
+            <button onclick="attemptClick()">Add Health Source</button>
+            <div id="log">Logs will appear here...</div>
+        </div>
+        <iframe id="googleFrame" src="https://www.google.com/preferences/source?q=healthline.com"></iframe>
+    </div>
+
+    <script>
+        function log(msg) {
+            const el = document.getElementById('log');
+            el.textContent += msg + '\n';
+            console.log(msg);
+        }
+
+        function attemptClick() {
+            log('--> Button Clicked. Attempting to access iframe...');
+            const iframe = document.getElementById('googleFrame');
+            
+            try {
+                // Attempt to access contentWindow.document
+                // This will FAIL if the domains are different (Same-Origin Policy)
+                const iframeDoc = iframe.contentWindow.document;
+                log('Success: Accessed iframe document!');
+                
+                // If we get here (which we shouldn't for Google), try to find the checkbox
+                // Note: The ID/Selector below is a guess/example since Google classes change
+                const checkbox = iframeDoc.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.click();
+                    log('Success: Checked the box!');
+                } else {
+                    log('Error: Could not find checkbox inside iframe.');
+                }
+            } catch (e) {
+                log('SECURITY ERROR BLOCKED ACTION:');
+                log(e.message);
+                log('------------------------------------------------');
+                log('Why? The Same-Origin Policy (SOP) prevents this page from accessing the Google iframe because they are different domains.');
+            }
+        }
+    </script>
+</body>
+</html>
